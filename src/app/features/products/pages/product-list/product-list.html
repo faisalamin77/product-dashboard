@@ -1,0 +1,62 @@
+<main class="product-list">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h1>Products</h1>
+      <p class="subtitle">Browse and search the product catalog.</p>
+    </div>
+    <label class="search">
+      <span class="visually-hidden">Search products</span>
+      <input
+        type="search"
+        placeholder="Search products..."
+        [value]="presenter.searchQuery()"
+        (input)="onSearch($event)"
+      />
+    </label>
+  </header>
+
+  @if (presenter.isLoading()) {
+    <p class="status" role="status">Loading products...</p>
+  } @else if (presenter.error()) {
+    <p class="status error" role="alert">Products could not be loaded. Please try again later.</p>
+  } @else if (presenter.products().length === 0) {
+    <p class="status">No products found.</p>
+  } @else {
+    <section class="products" aria-label="Product list">
+      @for (product of presenter.products(); track product.id) {
+        <article class="product-card">
+          <img [src]="product.thumbnail" [alt]="product.title" />
+          <div class="product-details">
+            <p class="category">{{ product.category }}</p>
+            <h2>{{ product.title }}</h2>
+            <p class="description">{{ product.description }}</p>
+            <div class="product-meta">
+              <span class="price">{{ product.price | currency }}</span>
+              <span>★ {{ product.rating }}</span>
+              <span>{{ product.stock }} in stock</span>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+
+    <nav class="pagination" aria-label="Product pages">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="presenter.page() <= 1"
+      >
+        Previous
+      </button>
+      <span>Page {{ presenter.page() }} of {{ presenter.totalPages() }} · {{ presenter.total() }} products</span>
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="presenter.page() >= presenter.totalPages()"
+      >
+        Next
+      </button>
+    </nav>
+  }
+</main>
