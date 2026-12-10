@@ -12,13 +12,11 @@ export class ProductListPresenter {
   readonly totalPages = computed(() => Math.ceil(this.total() / this.productApi.pageSize()));
 
   readonly page = this.productApi.page;
-  readonly reload = () => this.productApi.productsResource.reload;
   readonly isLoading = this.productApi.productsResource.isLoading;
   readonly error = this.productApi.productsResource.error;
-  readonly searchQuery = this.productApi.searchQuery;
 
-  search(query: string): void {
-    this.productApi.search(query);
+  reload(): void {
+    this.productApi.productsResource.reload();
   }
 
   changePage(page: number): void {

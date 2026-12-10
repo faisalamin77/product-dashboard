@@ -9,17 +9,26 @@ export class ProductApi {
   readonly #baseUrl = 'https://dummyjson.com/products';
   readonly #filters = signal<ProductFilters>(DEFAULT_PRODUCT_FILTERS);
 
-  readonly searchQuery = signal('');
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly filters = this.#filters.asReadonly();
 
   readonly productsResource = httpResource<ProductResponse>(() => {
-    const query = this.searchQuery().trim();
+    const { searchQuery, category, sortBy, order } = this.filters();
+
+    let url = this.#baseUrl;
+    if (searchQuery.trim()) {
+      url = `${this.#baseUrl}/search`;
+    } else if (category) {
+      url = `${this.#baseUrl}/category/${category}`;
+    }
+
     return {
-      url: query ? `${this.#baseUrl}/search` : this.#baseUrl,
+      url,
       params: {
-        q: query,
+        ...(searchQuery.trim() ? { q: searchQuery.trim() } : {}),
+        sortBy,
+        order,
         limit: this.pageSize().toString(),
         skip: ((this.page() - 1) * this.pageSize()).toString(),
       },
@@ -44,11 +53,6 @@ export class ProductApi {
     }
     return null;
   });
-
-  search(query: string) {
-    this.page.set(1);
-    this.searchQuery.set(query);
-  }
 
   changePage(page: number) {
     this.page.set(page);

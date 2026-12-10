@@ -3,21 +3,17 @@ import { Component, inject } from '@angular/core';
 import { ProductListPresenter } from './product-list-presenter';
 import { ProductFilters } from '../../ui/product-filters/product-filters';
 import { ProductCard } from '../../ui/product-card/product-card';
+import { RefreshButton } from '../../../../shared/ui/refresh-button/refresh-button';
 
 @Component({
   selector: 'app-product-list',
-  imports: [CurrencyPipe, ProductFilters, ProductCard],
+  imports: [ProductFilters, ProductCard, RefreshButton],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
   providers: [ProductListPresenter],
 })
 export class ProductList {
   readonly presenter = inject(ProductListPresenter);
-
-  onSearch(event: Event): void {
-    const query = (event.target as HTMLInputElement).value;
-    this.presenter.search(query);
-  }
 
   previousPage(): void {
     this.presenter.changePage(this.presenter.page() - 1);
