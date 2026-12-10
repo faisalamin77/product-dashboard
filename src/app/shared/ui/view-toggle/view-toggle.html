@@ -1,0 +1,70 @@
+<div
+  role="group"
+  aria-label="Product display layout"
+  class="inline-flex items-center gap-1 rounded-lg
+         border border-gray-200 bg-white p-1"
+>
+  <!-- Grid view -->
+  <button
+    type="button"
+    title="Grid view"
+    aria-label="Grid view"
+    [attr.aria-pressed]="viewMode() === 'grid'"
+    [class.bg-blue-600]="viewMode() === 'grid'"
+    [class.text-white]="viewMode() === 'grid'"
+    [class.text-gray-500]="viewMode() !== 'grid'"
+    [class.hover:bg-gray-100]="viewMode() !== 'grid'"
+    (click)="viewModeChange.emit('grid')"
+    class="size-9 rounded-md flex items-center
+           justify-center cursor-pointer transition-colors"
+  >
+    <svg
+      class="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+  </button>
+
+  <!-- List view -->
+  <button
+    type="button"
+    title="List view"
+    aria-label="List view"
+    [attr.aria-pressed]="viewMode() === 'list'"
+    [class.bg-blue-600]="viewMode() === 'list'"
+    [class.text-white]="viewMode() === 'list'"
+    [class.text-gray-500]="viewMode() !== 'list'"
+    [class.hover:bg-gray-100]="viewMode() !== 'list'"
+    (click)="viewModeChange.emit('list')"
+    class="size-9 rounded-md flex items-center
+           justify-center cursor-pointer transition-colors"
+  >
+    <svg
+      class="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 6h13" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M3 6h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+    </svg>
+  </button>
+</div>

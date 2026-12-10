@@ -15,6 +15,20 @@
 
   <app-product-filters />
 
+  <section class="rounded-xl border border-gray-200 bg-white p-5 mb-6 flex items-center justify-between">
+    <p class="text-sm text-gray-500">
+    <span class="font-semibold text-gray-900">
+      {{ presenter.total() }}
+    </span>
+      products found
+    </p>
+
+    <app-view-toggle
+      [viewMode]="viewMode()"
+      (viewModeChange)="viewMode.set($event)"
+    />
+  </section>
+
   @if (presenter.isLoading()) {
     <p>Loading products...</p>
   } @else if (presenter.error()) {
