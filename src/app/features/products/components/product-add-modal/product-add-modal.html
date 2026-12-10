@@ -3,10 +3,20 @@
 </app-modal-header>
 
 <app-modal-body>
+  @if (presenter.error(); as error) {
+    <div
+      role="alert"
+      class="mb-4 rounded-lg border border-red-200
+             bg-red-50 p-3 text-sm text-red-700"
+    >
+      {{ error }}
+    </div>
+  }
+
   <app-product-form
-    [categories]="categories() ?? []"
-    [isSaving]="isSaving()"
-    [submitLabel]="'Add product'"
+    [categories]="presenter.categories() ?? []"
+    [isSaving]="presenter.isSaving()"
+    submitLabel="Add product"
     (saved)="addProduct($event)"
     (cancelled)="close()"
   />

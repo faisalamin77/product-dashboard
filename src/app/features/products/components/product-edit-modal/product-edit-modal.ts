@@ -6,7 +6,7 @@ import { injectModalData } from '../../../../shared/ui/modal/modal.tokens';
 import { ProductForm } from '../product-form/product-form';
 import { Product } from '../../models/product';
 import { ProductFormModel } from '../../models/product-form.model';
-import { ProductApi } from '../../data-access/product-api';
+import { ProductEditPresenter } from './product-edit-presenter';
 
 @Component({
   selector: 'app-product-edit-modal',
@@ -16,15 +16,16 @@ import { ProductApi } from '../../data-access/product-api';
   host: {
     class: 'flex flex-col min-h-0 max-h-[90dvh]',
   },
+  providers: [ProductEditPresenter],
 })
 export class ProductEditModal {
+  readonly presenter = inject(ProductEditPresenter);
+
   readonly #modalRef = inject(ModalRef);
-  readonly #productApi = inject(ProductApi);
 
   protected readonly product = injectModalData<Product>();
 
-  protected readonly categories = this.#productApi.categories;
-  protected readonly isSaving = signal(false);
+  protected readonly categories = this.presenter.categories;
 
   protected readonly initialValue: ProductFormModel = {
     title: this.product.title,
@@ -43,7 +44,14 @@ export class ProductEditModal {
       ...value,
     };
 
-    console.log('Updated product:', updatedProduct);
+    this.presenter.updateProduct(updatedProduct.id, updatedProduct).subscribe({
+      next: (updateProduct) => {
+        this.#modalRef.close(updateProduct);
+      },
+      error: () => {
+        // Error state is handled by the presenter.
+      },
+    });
   }
 
   protected close(): void {

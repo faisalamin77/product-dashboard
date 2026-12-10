@@ -34,16 +34,28 @@ export class ProductList {
   }
 
   openAddProduct(): void {
-    this.#modalService.open(ProductAddModal, undefined, {
-      size: 'lg',
-      ariaLabel: 'Add product',
-    });
+    this.#modalService
+      .open<ProductAddModal, undefined, Product>(ProductAddModal, undefined, {
+        size: 'lg',
+        ariaLabel: 'Add product',
+      })
+      .afterClosed$.subscribe((product) => {
+        if (product) {
+          this.presenter.addProduct(product);
+        }
+      });
   }
 
   openEditProduct(product: Product): void {
-    this.#modalService.open(ProductEditModal, product, {
-      size: 'lg',
-      ariaLabel: 'Edit product',
-    });
+    this.#modalService
+      .open<ProductEditModal, Product, Product>(ProductEditModal, product, {
+        size: 'lg',
+        ariaLabel: 'Edit product',
+      })
+      .afterClosed$.subscribe((updatedProduct) => {
+        if (updatedProduct) {
+          this.presenter.updateProduct(updatedProduct);
+        }
+      });
   }
 }

@@ -1,20 +1,22 @@
-import { computed, Service, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
+import { computed, inject, Service, signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { ProductResponse } from '../models/product-response';
 import { ProductCategory } from '../models/product-category';
 import { DEFAULT_PRODUCT_FILTERS, ProductFilters } from '../models/product-filters';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Observable } from 'rxjs';
+import { Product } from '../models/product';
+import { ProductFormModel } from '../models/product-form.model';
 
 @Service()
 export class ProductApi {
   readonly #baseUrl = 'https://dummyjson.com/products';
-  readonly #filters = signal<ProductFilters>(DEFAULT_PRODUCT_FILTERS);
 
   readonly page = signal(1);
   readonly pageSize = signal(10);
-  readonly filters = this.#filters.asReadonly();
 
+  readonly #filters = signal<ProductFilters>(DEFAULT_PRODUCT_FILTERS);
+  readonly filters = this.#filters.asReadonly();
   readonly #category = computed(() => this.filters().category);
   readonly #sortBy = computed(() => this.filters().sortBy);
   readonly #order = computed(() => this.filters().order);
@@ -23,6 +25,8 @@ export class ProductApi {
     toObservable(this.#searchQuery).pipe(debounceTime(300), distinctUntilChanged()),
     { initialValue: '' },
   );
+
+  readonly #httpClient = inject(HttpClient);
 
   readonly productsResource = httpResource<ProductResponse>(() => {
     const category = this.#category();
@@ -84,5 +88,13 @@ export class ProductApi {
   resetFilters(): void {
     this.#filters.set({ ...DEFAULT_PRODUCT_FILTERS });
     this.page.set(1);
+  }
+
+  createProduct(product: ProductFormModel): Observable<Product> {
+    return this.#httpClient.post<Product>(`${this.#baseUrl}/add`, product);
+  }
+
+  updateProduct(id: number, product: Partial<ProductFormModel>): Observable<Product> {
+    return this.#httpClient.patch<Product>(`${this.#baseUrl}/${id}`, product);
   }
 }
