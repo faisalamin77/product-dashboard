@@ -1,7 +1,7 @@
-import { Service, inject, computed } from '@angular/core';
+import { inject, computed, Injectable } from '@angular/core';
 import { ProductApi } from '../../data-access/product-api';
 
-@Service()
+@Injectable()
 export class ProductListPresenter {
   readonly productApi = inject(ProductApi);
 

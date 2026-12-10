@@ -5,7 +5,9 @@ describe('ProductFiltersPresenter', () => {
   let service: ProductFiltersPresenter;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [ProductFiltersPresenter],
+    });
     service = TestBed.inject(ProductFiltersPresenter);
   });
 

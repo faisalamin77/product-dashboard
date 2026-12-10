@@ -1,0 +1,120 @@
+<section
+  aria-label="Product summary"
+  class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+>
+  <!-- Total Products -->
+  <app-summary-card
+    label="Total Products"
+    [value]="presenter.isLoading() ? '—' : presenter.totalProducts()"
+    description="Matching products"
+  >
+    <span
+      card-icon
+      class="size-10 rounded-lg bg-blue-50 text-blue-600
+             flex items-center justify-center"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 22 3 17V7l9-5 9 5v10l-9 5Z" />
+        <path d="m3 7 9 5 9-5" />
+        <path d="M12 12v10" />
+      </svg>
+    </span>
+  </app-summary-card>
+
+  <!-- Categories -->
+  <app-summary-card
+    label="Categories"
+    [value]="presenter.totalCategories()"
+    description="Available categories"
+  >
+    <span
+      card-icon
+      class="size-10 rounded-lg bg-purple-50 text-purple-600
+             flex items-center justify-center"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 2 10 5-10 5L2 7l10-5Z" />
+        <path d="m2 12 10 5 10-5" />
+        <path d="m2 17 10 5 10-5" />
+      </svg>
+    </span>
+  </app-summary-card>
+
+  <!-- Average Price -->
+  <app-summary-card
+    label="Average Price"
+    [value]="presenter.isLoading()
+      ? '—'
+      : (presenter.averagePrice() | currency:'USD') ?? '—'"
+    description="Current page"
+  >
+    <span
+      card-icon
+      class="size-10 rounded-lg bg-green-50 text-green-600
+             flex items-center justify-center"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 2v20" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5
+                 a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+    </span>
+  </app-summary-card>
+
+  <!-- Average Rating -->
+  <app-summary-card
+    label="Average Rating"
+    [value]="presenter.isLoading()
+      ? '—'
+      : (presenter.averageRating() | number:'1.2-2') ?? '—'"
+    description="Current page"
+  >
+    <span
+      card-icon
+      class="size-10 rounded-lg bg-amber-50 text-amber-600
+             flex items-center justify-center"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4
+                 1.1 6.2-5.6-2.9-5.6 2.9
+                 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+      </svg>
+    </span>
+  </app-summary-card>
+</section>
