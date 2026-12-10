@@ -1,5 +1,5 @@
 import { Service, inject, computed } from '@angular/core';
-import { ProductApi } from '../data-access/product-api';
+import { ProductApi } from '../../data-access/product-api';
 
 @Service()
 export class ProductListPresenter {
@@ -12,9 +12,10 @@ export class ProductListPresenter {
   readonly totalPages = computed(() => Math.ceil(this.total() / this.productApi.pageSize()));
 
   readonly page = this.productApi.page;
-  readonly searchQuery = this.productApi.searchQuery;
+  readonly reload = () => this.productApi.productsResource.reload;
   readonly isLoading = this.productApi.productsResource.isLoading;
   readonly error = this.productApi.productsResource.error;
+  readonly searchQuery = this.productApi.searchQuery;
 
   search(query: string): void {
     this.productApi.search(query);

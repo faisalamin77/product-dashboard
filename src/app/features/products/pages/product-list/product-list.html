@@ -1,62 +1,31 @@
-<main class="product-list">
-  <header class="page-header">
-    <div>
-      <p class="eyebrow">Catalog</p>
-      <h1>Products</h1>
-      <p class="subtitle">Browse and search the product catalog.</p>
-    </div>
-    <label class="search">
-      <span class="visually-hidden">Search products</span>
-      <input
-        type="search"
-        placeholder="Search products..."
-        [value]="presenter.searchQuery()"
-        (input)="onSearch($event)"
-      />
-    </label>
-  </header>
+<div class="p-6">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold mb-6">
+      Products
+    </h1>
+
+    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg
+           hover:bg-blue-700 transition-colors cursor-pointer"
+            (click)="presenter.reload()">
+      Refresh
+    </button>
+  </div>
+
+  <app-product-filters />
 
   @if (presenter.isLoading()) {
-    <p class="status" role="status">Loading products...</p>
+    <p>Loading products...</p>
   } @else if (presenter.error()) {
-    <p class="status error" role="alert">Products could not be loaded. Please try again later.</p>
-  } @else if (presenter.products().length === 0) {
-    <p class="status">No products found.</p>
+    <p class="text-red-600">
+      Unable to load products.
+    </p>
   } @else {
-    <section class="products" aria-label="Product list">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
       @for (product of presenter.products(); track product.id) {
-        <article class="product-card">
-          <img [src]="product.thumbnail" [alt]="product.title" />
-          <div class="product-details">
-            <p class="category">{{ product.category }}</p>
-            <h2>{{ product.title }}</h2>
-            <p class="description">{{ product.description }}</p>
-            <div class="product-meta">
-              <span class="price">{{ product.price | currency }}</span>
-              <span>★ {{ product.rating }}</span>
-              <span>{{ product.stock }} in stock</span>
-            </div>
-          </div>
-        </article>
+        <app-product-card [product]="product" />
+      } @empty {
+        <p>No products found.</p>
       }
-    </section>
-
-    <nav class="pagination" aria-label="Product pages">
-      <button
-        type="button"
-        (click)="previousPage()"
-        [disabled]="presenter.page() <= 1"
-      >
-        Previous
-      </button>
-      <span>Page {{ presenter.page() }} of {{ presenter.totalPages() }} · {{ presenter.total() }} products</span>
-      <button
-        type="button"
-        (click)="nextPage()"
-        [disabled]="presenter.page() >= presenter.totalPages()"
-      >
-        Next
-      </button>
-    </nav>
+    </div>
   }
-</main>
+</div>
