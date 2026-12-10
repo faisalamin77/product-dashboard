@@ -1,9 +1,12 @@
 <article
   class="h-full overflow-hidden rounded-xl border
          border-gray-200 bg-white shadow-sm
-         hover:shadow-md transition-shadow"
+         hover:shadow-md transition-shadow cursor-pointer"
   [class.flex]="isList()"
   [class.items-center]="isList()"
+  (click)="selected.emit(product())"
+  (keydown.enter)="selected.emit(product())"
+  (keydown.space)="$event.preventDefault(); selected.emit(product())"
 >
   <!-- Product image -->
   <div

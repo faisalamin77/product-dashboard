@@ -44,7 +44,7 @@
       [class.xl:grid-cols-4]="viewMode() === 'grid'"
     >
       @for (product of presenter.products(); track product.id) {
-        <app-product-card [product]="product" [viewMode]="viewMode()" />
+        <app-product-card [product]="product" [viewMode]="viewMode()" (selected)="openProductDetailModal($event)" />
       } @empty {
         <p>No products found.</p>
       }

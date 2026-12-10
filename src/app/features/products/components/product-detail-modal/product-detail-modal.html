@@ -1,0 +1,118 @@
+<app-modal-header>
+  <h2>Product details</h2>
+</app-modal-header>
+
+<app-modal-body>
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+    <!-- Product image -->
+    <div class="rounded-xl bg-gray-50 p-4">
+      <img
+        [src]="product.thumbnail"
+        [alt]="product.title"
+        class="aspect-square w-full object-contain"
+      />
+    </div>
+
+    <!-- Product information -->
+    <div class="min-w-0 space-y-4">
+
+      <!-- Category -->
+      <p class="text-sm font-medium text-gray-500">
+        {{ product.category | titlecase }}
+      </p>
+
+      <!-- Product title -->
+      <h3 class="text-2xl font-bold text-gray-900">
+        {{ product.title }}
+      </h3>
+
+      <!-- Price -->
+      <p class="text-3xl font-bold text-blue-600">
+        {{ product.price | currency: 'USD' }}
+      </p>
+
+      <!-- Rating -->
+      <div class="flex items-center gap-2">
+        <svg
+          class="size-5 text-yellow-400"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4
+                   1.1 6.2-5.6-2.9-5.6 2.9
+                   1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+        </svg>
+
+        <span class="text-sm font-medium text-gray-600">
+          {{ product.rating }} / 5
+        </span>
+      </div>
+
+      <!-- Stock status -->
+      @if (product.stock > 0) {
+        <span
+          class="inline-flex rounded-full bg-green-50
+                 px-3 py-1 text-xs font-medium text-green-700"
+        >
+          In stock
+        </span>
+      } @else {
+        <span
+          class="inline-flex rounded-full bg-red-50
+                 px-3 py-1 text-xs font-medium text-red-700"
+        >
+          Out of stock
+        </span>
+      }
+
+      <!-- Description -->
+      <p class="text-sm leading-relaxed text-gray-600">
+        {{ product.description }}
+      </p>
+
+    </div>
+  </div>
+
+  <!-- Additional product information -->
+  <div
+    class="mt-6 grid grid-cols-2 gap-4
+           rounded-xl border border-gray-200
+           bg-gray-50 p-4 sm:grid-cols-3"
+  >
+    <div>
+      <p class="text-xs text-gray-500">Product ID</p>
+      <p class="mt-1 font-semibold text-gray-900">
+        #{{ product.id }}
+      </p>
+    </div>
+
+    <div>
+      <p class="text-xs text-gray-500">Available stock</p>
+      <p class="mt-1 font-semibold text-gray-900">
+        {{ product.stock }} units
+      </p>
+    </div>
+
+    <div>
+      <p class="text-xs text-gray-500">Discount</p>
+      <p class="mt-1 font-semibold text-green-600">
+        {{ product.discountPercentage }}%
+      </p>
+    </div>
+  </div>
+</app-modal-body>
+
+<app-modal-footer>
+  <button
+    type="button"
+    (click)="modalRef.close()"
+    class="rounded-lg border border-gray-200
+           bg-white px-5 py-2 text-sm font-medium
+           text-gray-700 transition-colors
+           hover:bg-gray-100 cursor-pointer"
+  >
+    Close
+  </button>
+</app-modal-footer>

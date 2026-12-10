@@ -1,0 +1,12 @@
+<dialog
+  #dialog
+  [attr.aria-label]="ariaLabel"
+  [class]="sizeClass()"
+  (cancel)="onCancel($event)"
+  (click)="onBackdropClick($event)"
+  class="m-auto w-[calc(100%-2rem)] max-h-[90dvh]
+         overflow-hidden rounded-xl bg-white p-0
+         shadow-xl backdrop:bg-black/50"
+>
+  <ng-container #content />
+</dialog>
