@@ -12,6 +12,9 @@ describe('ImageGallery', () => {
 
     fixture = TestBed.createComponent(ImageGallery);
     component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('images', ['image1.jpg', 'image2.jpg']);
+
     await fixture.whenStable();
   });
 
