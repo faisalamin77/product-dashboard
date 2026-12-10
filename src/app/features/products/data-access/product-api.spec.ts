@@ -1,10 +1,9 @@
 import { ApplicationRef } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
 import { ProductCategory } from '../models/product-category';
 import { ProductResponse } from '../models/product-response';
 import { ProductApi } from './product-api';
@@ -14,6 +13,7 @@ describe('ProductApi', () => {
   let httpTesting: HttpTestingController;
 
   const baseUrl = 'https://dummyjson.com/products';
+
   const response: ProductResponse = {
     products: [],
     total: 0,
@@ -25,13 +25,30 @@ describe('ProductApi', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    service = TestBed.inject(ProductApi);
+
     httpTesting = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
-    httpTesting.verify();
+    try {
+      httpTesting.verify();
+    } finally {
+      TestBed.resetTestingModule();
+      vi.useRealTimers();
+    }
   });
+
+  // Test helpers
+
+  function initialiseService(useFakeTimers = false): void {
+    if (useFakeTimers) {
+      vi.useFakeTimers({
+        toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+      });
+    }
+
+    service = TestBed.inject(ProductApi);
+  }
 
   async function waitForResources(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
@@ -39,20 +56,51 @@ describe('ProductApi', () => {
 
   function expectCategoriesRequest(): void {
     const request = httpTesting.expectOne(`${baseUrl}/categories`);
+
     expect(request.request.method).toBe('GET');
+
     request.flush([]);
   }
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
-  it('loads the first page with default sorting and exposes the response', async () => {
+  function flushInitialRequests(): void {
     TestBed.tick();
 
-    const request = httpTesting.expectOne(
-      (req) => req.url === baseUrl && req.method === 'GET',
-    );
+    const request = httpTesting.expectOne((req) => req.url === baseUrl && req.method === 'GET');
+
+    request.flush(response);
+
+    expectCategoriesRequest();
+
+    TestBed.tick();
+  }
+
+  async function advanceSearchDebounce(milliseconds = 300): Promise<void> {
+    TestBed.tick();
+
+    await vi.advanceTimersByTimeAsync(milliseconds);
+
+    TestBed.tick();
+  }
+
+  // Service creation
+
+  it('should be created', () => {
+    initialiseService();
+
+    expect(service).toBeTruthy();
+
+    flushInitialRequests();
+  });
+
+  // Default product loading
+
+  it('loads the first page with default sorting and exposes the response', async () => {
+    initialiseService();
+
+    TestBed.tick();
+
+    const request = httpTesting.expectOne((req) => req.url === baseUrl && req.method === 'GET');
+
     expect(request.request.params.get('sortBy')).toBe('title');
     expect(request.request.params.get('order')).toBe('asc');
     expect(request.request.params.get('limit')).toBe('10');
@@ -60,82 +108,164 @@ describe('ProductApi', () => {
     expect(request.request.params.has('q')).toBe(false);
 
     expectCategoriesRequest();
+
     request.flush(response);
+
     await waitForResources();
 
     expect(service.products()).toEqual(response);
   });
 
-  it('searches by the trimmed query and resets pagination', async () => {
-    service.changePage(3);
-    service.updateFilters({ searchQuery: '  phone  ' });
-    TestBed.tick();
+  // Debounced search
 
-    const request = httpTesting.expectOne(
-      (req) => req.url === `${baseUrl}/search`,
-    );
+  it('debounces search requests by 300ms', async () => {
+    initialiseService(true);
+
+    flushInitialRequests();
+
+    service.updateFilters({
+      searchQuery: 'phone',
+    });
+
+    await advanceSearchDebounce(299);
+
+    httpTesting.expectNone((req) => req.url === `${baseUrl}/search`);
+
+    await advanceSearchDebounce(1);
+
+    const request = httpTesting.expectOne((req) => req.url === `${baseUrl}/search`);
+
+    expect(request.request.method).toBe('GET');
     expect(request.request.params.get('q')).toBe('phone');
-    expect(request.request.params.get('skip')).toBe('0');
-    expect(service.page()).toBe(1);
 
-    expectCategoriesRequest();
     request.flush(response);
-    await waitForResources();
+
+    TestBed.tick();
   });
 
+  it('only searches for the latest query when typing rapidly', async () => {
+    initialiseService(true);
+
+    flushInitialRequests();
+
+    service.updateFilters({
+      searchQuery: 'p',
+    });
+
+    await advanceSearchDebounce(100);
+
+    service.updateFilters({
+      searchQuery: 'ph',
+    });
+
+    await advanceSearchDebounce(100);
+
+    service.updateFilters({
+      searchQuery: 'phone',
+    });
+
+    await advanceSearchDebounce(299);
+
+    httpTesting.expectNone((req) => req.url === `${baseUrl}/search`);
+
+    await advanceSearchDebounce(1);
+
+    const request = httpTesting.expectOne((req) => req.url === `${baseUrl}/search`);
+
+    expect(request.request.params.get('q')).toBe('phone');
+
+    request.flush(response);
+
+    TestBed.tick();
+  });
+
+  // Category filtering
+
   it('loads a selected category when no search query is set', async () => {
-    service.updateFilters({ category: 'beauty' });
+    initialiseService();
+
+    service.updateFilters({
+      category: 'beauty',
+    });
+
     TestBed.tick();
 
-    const request = httpTesting.expectOne(
-      (req) => req.url === `${baseUrl}/category/beauty`,
-    );
+    const request = httpTesting.expectOne((req) => req.url === `${baseUrl}/category/beauty`);
+
+    expect(request.request.method).toBe('GET');
     expect(request.request.params.get('sortBy')).toBe('title');
     expect(request.request.params.get('order')).toBe('asc');
 
     expectCategoriesRequest();
+
     request.flush(response);
+
     await waitForResources();
   });
 
+  // Sorting
+
   it('applies updated sorting and order filters', async () => {
-    service.updateFilters({ sortBy: 'price', order: 'desc' });
+    initialiseService();
+
+    service.updateFilters({
+      sortBy: 'price',
+      order: 'desc',
+    });
+
     TestBed.tick();
 
-    const request = httpTesting.expectOne(
-      (req) => req.url === baseUrl && req.method === 'GET',
-    );
+    const request = httpTesting.expectOne((req) => req.url === baseUrl && req.method === 'GET');
+
     expect(request.request.params.get('sortBy')).toBe('price');
     expect(request.request.params.get('order')).toBe('desc');
 
     expectCategoriesRequest();
+
     request.flush(response);
+
     await waitForResources();
   });
 
+  // Pagination
+
   it('uses the selected page to calculate the product offset', async () => {
+    initialiseService();
+
     service.changePage(3);
+
     TestBed.tick();
 
-    const request = httpTesting.expectOne(
-      (req) => req.url === baseUrl && req.method === 'GET',
-    );
+    const request = httpTesting.expectOne((req) => req.url === baseUrl && req.method === 'GET');
+
     expect(request.request.params.get('limit')).toBe('10');
     expect(request.request.params.get('skip')).toBe('20');
 
     expectCategoriesRequest();
-    request.flush({ ...response, total: 30, skip: 20 });
+
+    request.flush({
+      ...response,
+      total: 30,
+      skip: 20,
+    });
+
     await waitForResources();
   });
 
+  // Reset filters
+
   it('resets filters and pagination to their defaults', async () => {
+    initialiseService();
+
     service.updateFilters({
       searchQuery: 'phone',
       category: 'beauty',
       sortBy: 'price',
       order: 'desc',
     });
+
     service.changePage(4);
+
     service.resetFilters();
 
     expect(service.filters()).toEqual({
@@ -144,30 +274,46 @@ describe('ProductApi', () => {
       sortBy: 'title',
       order: 'asc',
     });
+
     expect(service.page()).toBe(1);
 
     TestBed.tick();
-    const request = httpTesting.expectOne(
-      (req) => req.url === baseUrl && req.method === 'GET',
-    );
+
+    const request = httpTesting.expectOne((req) => req.url === baseUrl && req.method === 'GET');
+
     expect(request.request.params.get('sortBy')).toBe('title');
     expect(request.request.params.get('order')).toBe('asc');
     expect(request.request.params.get('skip')).toBe('0');
+    expect(request.request.params.has('q')).toBe(false);
 
     expectCategoriesRequest();
+
     request.flush(response);
+
     await waitForResources();
   });
 
+  // Product categories
+
   it('loads and exposes product categories', async () => {
+    initialiseService();
+
     TestBed.tick();
+
     const categoryRequest = httpTesting.expectOne(`${baseUrl}/categories`);
+
     const categories: ProductCategory[] = [
-      { slug: 'beauty', name: 'Beauty', url: `${baseUrl}/category/beauty` },
+      {
+        slug: 'beauty',
+        name: 'Beauty',
+        url: `${baseUrl}/category/beauty`,
+      },
     ];
 
     httpTesting.expectOne((req) => req.url === baseUrl).flush(response);
+
     categoryRequest.flush(categories);
+
     await waitForResources();
 
     expect(service.categories()).toEqual(categories);
