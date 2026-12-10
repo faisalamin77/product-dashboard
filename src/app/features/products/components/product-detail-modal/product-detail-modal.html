@@ -7,10 +7,10 @@
 
     <!-- Product image -->
     <div class="rounded-xl bg-gray-50 p-4">
-      <img
-        [src]="product.thumbnail"
+      <app-image-gallery
+        [images]="product.images"
         [alt]="product.title"
-        class="aspect-square w-full object-contain"
+        [fallbackImage]="product.thumbnail"
       />
     </div>
 

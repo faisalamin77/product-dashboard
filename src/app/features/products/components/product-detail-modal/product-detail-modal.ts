@@ -6,9 +6,10 @@ import { ModalRef } from '../../../../shared/ui/modal/modal-ref';
 import { Product } from '../../models/product';
 import { injectModalData } from '../../../../shared/ui/modal/modal.tokens';
 import { CurrencyPipe, TitleCasePipe } from '@angular/common';
+import { ImageGallery } from '../../../../shared/ui/image-gallery/image-gallery';
 
 @Component({
-  imports: [ModalHeader, ModalBody, ModalFooter, TitleCasePipe, CurrencyPipe],
+  imports: [ModalHeader, ModalBody, ModalFooter, TitleCasePipe, CurrencyPipe, ImageGallery],
   selector: 'app-product-detail-modal',
   styleUrl: './product-detail-modal.scss',
   templateUrl: './product-detail-modal.html',
