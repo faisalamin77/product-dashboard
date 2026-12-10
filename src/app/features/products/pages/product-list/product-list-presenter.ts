@@ -14,6 +14,7 @@ export class ProductListPresenter {
   readonly page = this.productApi.page;
   readonly isLoading = this.productApi.productsResource.isLoading;
   readonly error = this.productApi.productsResource.error;
+  readonly pageSize = this.productApi.pageSize;
 
   reload(): void {
     this.productApi.productsResource.reload();

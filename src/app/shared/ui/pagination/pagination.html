@@ -1,0 +1,86 @@
+<nav
+  aria-label="Pagination"
+  class="flex flex-col sm:flex-row items-center
+         justify-between gap-4 py-4 mt-6
+         border-t border-gray-200"
+>
+  <!-- Results information -->
+  <p class="text-sm text-gray-500">
+    Showing
+    <span class="font-medium text-gray-900">
+      {{ startItem() }}–{{ endItem() }}
+    </span>
+    of
+    <span class="font-medium text-gray-900">
+      {{ totalItems() }}
+    </span>
+    results
+  </p>
+
+  <div class="flex flex-wrap items-center justify-center gap-4">
+
+    <!-- Page size -->
+    <select
+      #size
+      aria-label="Results per page"
+      class="rounded-lg border border-gray-300
+             bg-white px-3 py-2 text-sm cursor-pointer"
+      [value]="pageSize()"
+      (change)="changePageSize(size.value)"
+    >
+      @for (option of pageSizeOptions(); track option) {
+        <option [value]="option">
+          {{ option }} per page
+        </option>
+      }
+    </select>
+
+    <!-- Page navigation -->
+    <div class="flex flex-wrap items-center gap-1">
+
+      <!-- Previous -->
+      <button
+        type="button"
+        aria-label="Previous page"
+        class="size-9 rounded-lg border border-gray-200
+               hover:bg-gray-100 cursor-pointer
+               disabled:opacity-40 disabled:cursor-not-allowed"
+        [disabled]="currentPage() <= 1"
+        (click)="goToPage(currentPage() - 1)"
+      >
+        &#10094;
+      </button>
+
+      <!-- Page numbers -->
+      @for (page of pages(); track page) {
+        <button
+          type="button"
+          class="size-9 rounded-lg text-sm font-medium
+                 cursor-pointer transition-colors"
+          [class.bg-blue-600]="page === currentPage()"
+          [class.text-white]="page === currentPage()"
+          [class.hover:bg-gray-100]="page !== currentPage()"
+          [attr.aria-current]="page === currentPage() ? 'page' : null"
+          [attr.aria-label]="'Page ' + page"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+
+      <!-- Next -->
+      <button
+        type="button"
+        aria-label="Next page"
+        class="size-9 rounded-lg border border-gray-200
+               hover:bg-gray-100 cursor-pointer
+               disabled:opacity-40 disabled:cursor-not-allowed"
+        [disabled]="currentPage() >= totalPages()"
+        (click)="goToPage(currentPage() + 1)"
+      >
+        &#10095;
+      </button>
+
+    </div>
+  </div>
+</nav>

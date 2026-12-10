@@ -27,5 +27,13 @@
         <p>No products found.</p>
       }
     </div>
+
+    <app-pagination
+      [currentPage]="presenter.page()"
+      [pageSize]="presenter.pageSize()"
+      [totalItems]="presenter.total()"
+      (pageChange)="presenter.changePage($event)"
+      (pageSizeChange)="presenter.changePage($event)"
+    />
   }
 </div>
