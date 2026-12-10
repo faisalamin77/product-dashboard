@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -11,4 +11,7 @@ export type ViewMode = 'grid' | 'list';
 export class ViewToggle {
   readonly viewMode = input.required<ViewMode>();
   readonly viewModeChange = output<ViewMode>();
+
+  protected readonly isGrid = computed(() => this.viewMode() === 'grid');
+  protected readonly isList = computed(() => this.viewMode() === 'list');
 }

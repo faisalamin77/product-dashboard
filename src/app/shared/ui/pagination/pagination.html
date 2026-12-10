@@ -53,19 +53,33 @@
 
       <!-- Page numbers -->
       @for (page of pages(); track page) {
-        <button
-          type="button"
-          class="size-9 rounded-lg text-sm font-medium
-                 cursor-pointer transition-colors"
-          [class.bg-blue-600]="page === currentPage()"
-          [class.text-white]="page === currentPage()"
-          [class.hover:bg-gray-100]="page !== currentPage()"
-          [attr.aria-current]="page === currentPage() ? 'page' : null"
-          [attr.aria-label]="'Page ' + page"
-          (click)="goToPage(page)"
-        >
-          {{ page }}
-        </button>
+        @if (page === 'ellipsis-start' || page === 'ellipsis-end') {
+          <span
+            class="flex size-9 items-center justify-center
+             text-sm text-gray-400 select-none"
+            aria-hidden="true"
+          >
+            &hellip;
+          </span>
+        } @else {
+          <button
+            type="button"
+            class="flex size-9 items-center justify-center
+             rounded-lg border text-sm font-medium
+             cursor-pointer transition-colors"
+            [class.bg-blue-600]="currentPage() === page"
+            [class.text-white]="currentPage() === page"
+            [class.border-blue-600]="currentPage() === page"
+            [class.border-gray-200]="currentPage() !== page"
+            [class.text-gray-600]="currentPage() !== page"
+            [class.hover:bg-gray-100]="currentPage() !== page"
+            [attr.aria-current]="currentPage() === page ? 'page' : null"
+            [attr.aria-label]="'Go to page ' + page"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
       }
 
       <!-- Next -->

@@ -1,6 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { CurrencyPipe, TitleCasePipe } from '@angular/common';
 import { Product } from '../../models/product';
+import { ViewMode } from '../../../../shared/ui/view-toggle/view-toggle';
 
 @Component({
   imports: [CurrencyPipe, TitleCasePipe],
@@ -13,4 +14,8 @@ import { Product } from '../../models/product';
 })
 export class ProductCard {
   readonly product = input.required<Product>();
+  readonly viewMode = input<ViewMode>('grid');
+
+  protected readonly isGrid = computed(() => this.viewMode() === 'grid');
+  protected readonly isList = computed(() => this.viewMode() === 'list');
 }
