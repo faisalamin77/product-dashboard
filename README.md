@@ -4,6 +4,13 @@ A modern, responsive product dashboard built with Angular 22 and Tailwind CSS. P
 
 The emphasis is on separation of concerns, pragmatic architectural decisions, testability and developer experience rather than feature count alone.
 
+## Live Demo
+
+The application is deployed on Vercel and is
+available to explore online.
+
+[View Live Application](https://product-dashboard-kappa-vert.vercel.app/products)
+
 ## Features
 
 - Product catalogue powered by the DummyJSON REST API.
