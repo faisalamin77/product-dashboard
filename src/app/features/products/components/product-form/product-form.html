@@ -1,0 +1,205 @@
+<form
+  [formRoot]="productForm"
+  class="flex flex-col gap-5"
+>
+  <!-- Product title -->
+  <div class="form-group">
+    <label for="title">
+      Product title <span class="text-red-500">*</span>
+    </label>
+
+    <input
+      id="title"
+      type="text"
+      [formField]="productForm.title"
+      placeholder="Enter product title"
+      class="form-control"
+    />
+
+    @if (productForm.title().touched()) {
+      @for (error of productForm.title().errors(); track $index) {
+        <p class="form-error">{{ error.message }}</p>
+      }
+    }
+  </div>
+
+  <!-- Description -->
+  <div class="form-group">
+    <label for="description">
+      Description <span class="text-red-500">*</span>
+    </label>
+
+    <textarea
+      id="description"
+      [formField]="productForm.description"
+      placeholder="Enter product description"
+      rows="4"
+      class="form-control resize-y"
+    ></textarea>
+
+    @if (productForm.description().touched()) {
+      @for (error of productForm.description().errors(); track $index) {
+        <p class="form-error">{{ error.message }}</p>
+      }
+    }
+  </div>
+
+  <!-- Category -->
+  <div class="form-group">
+    <label for="category">
+      Category <span class="text-red-500">*</span>
+    </label>
+
+    <select
+      id="category"
+      [formField]="productForm.category"
+      class="form-control"
+    >
+      <option value="">Select a category</option>
+
+      @for (category of categories(); track category.slug) {
+        <option [value]="category.slug">
+          {{ category.name }}
+        </option>
+      }
+    </select>
+
+    @if (productForm.category().touched()) {
+      @for (error of productForm.category().errors(); track $index) {
+        <p class="form-error">{{ error.message }}</p>
+      }
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <!-- Price -->
+    <div class="form-group">
+      <label for="price">
+        Price ($) <span class="text-red-500">*</span>
+      </label>
+
+      <input
+        id="price"
+        type="number"
+        step="0.01"
+        [formField]="productForm.price"
+        class="form-control"
+      />
+
+      @if (productForm.price().touched()) {
+        @for (error of productForm.price().errors(); track $index) {
+          <p class="form-error">{{ error.message }}</p>
+        }
+      }
+    </div>
+
+    <!-- Stock -->
+    <div class="form-group">
+      <label for="stock">
+        Stock <span class="text-red-500">*</span>
+      </label>
+
+      <input
+        id="stock"
+        type="number"
+        step="1"
+        [formField]="productForm.stock"
+        class="form-control"
+      />
+
+      @if (productForm.stock().touched()) {
+        @for (error of productForm.stock().errors(); track $index) {
+          <p class="form-error">{{ error.message }}</p>
+        }
+      }
+    </div>
+
+    <!-- Discount -->
+    <div class="form-group">
+      <label for="discount">Discount (%)</label>
+
+      <input
+        id="discount"
+        type="number"
+        step="0.01"
+        [formField]="productForm.discountPercentage"
+        class="form-control"
+      />
+
+      @if (productForm.discountPercentage().touched()) {
+        @for (
+          error of productForm.discountPercentage().errors();
+          track $index
+          ) {
+          <p class="form-error">{{ error.message }}</p>
+        }
+      }
+    </div>
+
+    <!-- Rating -->
+    <div class="form-group">
+      <label for="rating">Rating</label>
+
+      <input
+        id="rating"
+        type="number"
+        step="0.1"
+        [formField]="productForm.rating"
+        class="form-control"
+      />
+
+      @if (productForm.rating().touched()) {
+        @for (error of productForm.rating().errors(); track $index) {
+          <p class="form-error">{{ error.message }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Thumbnail -->
+  <div class="form-group">
+    <label for="thumbnail">Thumbnail URL</label>
+
+    <input
+      id="thumbnail"
+      type="url"
+      [formField]="productForm.thumbnail"
+      placeholder="https://example.com/product.png"
+      class="form-control"
+    />
+
+    @if (productForm.thumbnail().touched()) {
+      @for (error of productForm.thumbnail().errors(); track $index) {
+        <p class="form-error">{{ error.message }}</p>
+      }
+    }
+  </div>
+
+  <!-- Form actions -->
+  <div class="flex justify-end gap-3 border-t border-gray-200 pt-4">
+    <button
+      type="button"
+      [disabled]="isSaving()"
+      (click)="cancelled.emit()"
+      class="rounded-lg border border-gray-300 px-4 py-2
+             text-sm font-medium text-gray-700 hover:bg-gray-50
+             disabled:opacity-50"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="submit"
+      [disabled]="isSaving() || productForm().submitting()"
+      class="rounded-lg bg-blue-600 px-4 py-2
+             text-sm font-medium text-white hover:bg-blue-700
+             disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      @if (isSaving()) {
+        Saving...
+      } @else {
+        {{ submitLabel() }}
+      }
+    </button>
+  </div>
+</form>

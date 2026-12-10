@@ -16,6 +16,7 @@ export class ProductCard {
   readonly product = input.required<Product>();
   readonly viewMode = input<ViewMode>('grid');
   readonly selected = output<Product>();
+  readonly edit = output<Product>();
 
   protected readonly isGrid = computed(() => this.viewMode() === 'grid');
   protected readonly isList = computed(() => this.viewMode() === 'list');

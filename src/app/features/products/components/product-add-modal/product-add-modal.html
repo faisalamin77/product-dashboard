@@ -1,0 +1,13 @@
+<app-modal-header>
+  <h2>Add product</h2>
+</app-modal-header>
+
+<app-modal-body>
+  <app-product-form
+    [categories]="categories() ?? []"
+    [isSaving]="isSaving()"
+    [submitLabel]="'Add product'"
+    (saved)="addProduct($event)"
+    (cancelled)="close()"
+  />
+</app-modal-body>

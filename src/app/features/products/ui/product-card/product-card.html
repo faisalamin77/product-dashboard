@@ -10,7 +10,7 @@
 >
   <!-- Product image -->
   <div
-    class="shrink-0 bg-gray-50 overflow-hidden"
+    class="relative shrink-0 overflow-hidden bg-gray-50"
     [class.w-full]="isGrid()"
     [class.w-28]="isList()"
     [class.sm:w-40]="isList()"
@@ -24,6 +24,36 @@
       [class.h-28]="isList()"
       [class.sm:h-36]="isList()"
     />
+
+    <button
+      type="button"
+      [attr.aria-label]="'Edit ' + product().title"
+      title="Edit product"
+      (click)="$event.stopPropagation(); edit.emit(product())"
+      class="absolute right-2 top-2 z-10
+           flex size-8 items-center justify-center
+           rounded-lg border border-gray-200 bg-white
+           text-gray-500 shadow-sm transition
+           hover:border-blue-300 hover:bg-blue-50
+           hover:text-blue-600
+           focus-visible:ring-2 focus-visible:ring-blue-500"
+    >
+      <svg
+        class="size-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m16.5 3.5 4 4M4 20l4.5-1
+           L21 6.5 17.5 3 5 15.5 4 20Z"
+        />
+      </svg>
+    </button>
   </div>
 
   <!-- Product information -->

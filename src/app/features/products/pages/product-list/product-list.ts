@@ -9,6 +9,8 @@ import { ViewMode, ViewToggle } from '../../../../shared/ui/view-toggle/view-tog
 import { Product } from '../../models/product';
 import { ModalService } from '../../../../shared/ui/modal/modal-service';
 import { ProductDetailModal } from '../../components/product-detail-modal/product-detail-modal';
+import { ProductAddModal } from '../../components/product-add-modal/product-add-modal';
+import { ProductEditModal } from '../../components/product-edit-modal/product-edit-modal';
 
 @Component({
   selector: 'app-product-list',
@@ -21,7 +23,6 @@ export class ProductList {
   readonly presenter = inject(ProductListPresenter);
 
   protected readonly viewMode = signal<ViewMode>('grid');
-  // protected readonly selectedProduct = signal<Product | null>(null);
 
   readonly #modalService = inject(ModalService);
 
@@ -29,6 +30,20 @@ export class ProductList {
     this.#modalService.open(ProductDetailModal, product, {
       size: 'md',
       closeOnEscape: true,
+    });
+  }
+
+  openAddProduct(): void {
+    this.#modalService.open(ProductAddModal, undefined, {
+      size: 'lg',
+      ariaLabel: 'Add product',
+    });
+  }
+
+  openEditProduct(product: Product): void {
+    this.#modalService.open(ProductEditModal, product, {
+      size: 'lg',
+      ariaLabel: 'Edit product',
     });
   }
 }
