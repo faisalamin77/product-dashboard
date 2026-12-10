@@ -7,10 +7,14 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
-    path: '',
+    path: 'products',
     loadComponent: () =>
       import('./features/products/pages/product-list/product-list').then(
         (component) => component.ProductList,
       ),
+  },
+  {
+    path: '**',
+    redirectTo: 'products',
   },
 ];
