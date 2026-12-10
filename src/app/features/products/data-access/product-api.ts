@@ -3,6 +3,8 @@ import { httpResource } from '@angular/common/http';
 import { ProductResponse } from '../models/product-response';
 import { ProductCategory } from '../models/product-category';
 import { DEFAULT_PRODUCT_FILTERS, ProductFilters } from '../models/product-filters';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Service()
 export class ProductApi {
@@ -13,11 +15,23 @@ export class ProductApi {
   readonly pageSize = signal(10);
   readonly filters = this.#filters.asReadonly();
 
+  readonly #category = computed(() => this.filters().category);
+  readonly #sortBy = computed(() => this.filters().sortBy);
+  readonly #order = computed(() => this.filters().order);
+  readonly #searchQuery = computed(() => this.filters().searchQuery.trim());
+  readonly #debouncedSearchQuery = toSignal(
+    toObservable(this.#searchQuery).pipe(debounceTime(300), distinctUntilChanged()),
+    { initialValue: '' },
+  );
+
   readonly productsResource = httpResource<ProductResponse>(() => {
-    const { searchQuery, category, sortBy, order } = this.filters();
+    const category = this.#category();
+    const sortBy = this.#sortBy();
+    const order = this.#order();
+    const searchQuery = this.#debouncedSearchQuery();
 
     let url = this.#baseUrl;
-    if (searchQuery.trim()) {
+    if (searchQuery) {
       url = `${this.#baseUrl}/search`;
     } else if (category) {
       url = `${this.#baseUrl}/category/${category}`;
